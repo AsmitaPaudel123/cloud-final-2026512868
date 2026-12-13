@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Name** | Paudel Asmita (Asmita Paudel) |
+| **Name** | Paudel Asmita |
 | **Student ID** | 2026512868 |
 | **Scenario** | S13 |
 | **Customer** | Telecom Street Cabinet: a telecom operator monitors an outdoor equipment cabinet that heats up in summer sun |
