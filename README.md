@@ -120,10 +120,9 @@ Other scenario items:
 2. **Wokwi kept sending old values.** After changing `attrs` in `diagram.json` the old values (35.6 °C) still arrived, because the old simulation was still running in another tab. Wokwi reads `diagram.json` only at start. I closed the extra tab, restarted, and set exact values (35/40 and 48/55) through `attrs`, because the sliders cannot hit exact numbers.
 3. **Function key in the dashboard code.** `getReadings` was called with `?code=...`, which would count as an exposed secret. I changed the function to anonymous, removed the key from the dashboard, and renewed the old key. CORS now allows only `http://127.0.0.1:5500` and `http://localhost:5500` instead of `*`.
 4. **Alert emails for every reading above 30 °C.** The Event Grid filter still had the lab value 30. I changed it to `NumberGreaterThan 45` as on my card.
-5. **Outlook.com returned 403 and mails landed in spam.** The old filter sent dozens of emails, and Outlook.com blocked sending. I created a new `outlook-2` connection and re-pointed the email step. I also marked the alert as "not spam" and added a Gmail filter.
-6. **Email subject did not match the card.** The subject was `High temperature on devices/...`. I read the workflow in code view, saw that Event Grid sends an array (`triggerBody()?[0]?...`), and used the same expression path in the subject. The subject now reads `[S13] TelecomCab ALERT: 48 C, 55 %`.
-7. **Trend arrow floating-point error.** `19.78 - 19.38` is `0.40000000000000213` in JavaScript, which would show ↑ for a change of exactly 0.4. I round the difference to 2 decimals before comparing.
-8. **Old documents without `dewPoint`.** Documents from before the S13 code would break the API and chart. The queries use `IS_DEFINED(c.dewPoint)`.
+5. **Email subject did not match the card.** The subject was `High temperature on devices/...`. I read the workflow in code view, saw that Event Grid sends an array (`triggerBody()?[0]?...`), and used the same expression path in the subject. The subject now reads `[S13] TelecomCab ALERT: 48 C, 55 %`.
+6. **Trend arrow floating-point error.** `19.78 - 19.38` is `0.40000000000000213` in JavaScript, which would show ↑ for a change of exactly 0.4. I round the difference to 2 decimals before comparing.
+7. **Old documents without `dewPoint`.** Documents from before the S13 code would break the API and chart. The queries use `IS_DEFINED(c.dewPoint)`.
 
 ## 6. Repository structure
 
