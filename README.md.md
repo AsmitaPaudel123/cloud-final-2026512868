@@ -11,7 +11,7 @@
 | **Derived metric** | Dew point (`dewPoint`, °C) |
 
 **Demo video (max 5 min):** (https://drive.google.com/file/d/183LsxhGxhATuCEg6RIPIAEBT-vXX9mqu/view?usp=drive_link)
-**Wokwi project (copy without key):** see `firmware/WOKWI_LINK.txt`
+**Wokwi project:** the sketch and circuit are in `firmware/sketch.ino` and `firmware/diagram.json`
 
 ---
 
