@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <title>SenseCloud S13 – Telecom Street Cabinet</title>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+ <!-- C3: Chart.js for the history chart -->
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+ <style>
+   body { font-family: Arial, sans-serif; margin: 24px; }
+   #status { font-weight: bold; }
+   .cards { display: flex; gap: 16px; margin: 16px 0; flex-wrap: wrap; align-items: center; }
+   .card { border: 1px solid #ccc; border-radius: 8px; padding: 12px 20px; min-width: 140px; }
+   .value { font-size: 28px; }
+   table { border-collapse: collapse; width: 100%; }
+   th, td { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; }
+   tr.hot td { color: #c00; }
+   tr.new { background: #fff6cc; }
+
+   /* S13: one colour per status */
+   .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; color: #fff; font-weight: bold; }
+   .s-dry     { background: #1e6fd9; }  /* blue  */
+   .s-normal  { background: #1a8f3a; }  /* green */
+   .s-risk    { background: #c62828; }  /* red   */
+   .s-unknown { background: #777; }     /* grey  */
+   #trend { font-size: 40px; line-height: 1; }
+ </style>
+</head>
+<body>
+ <h1>SenseCloud S13 – Telecom Street Cabinet</h1>
+ <p>Status: <span id="status">connecting…</span></p>
+
+ <div class="cards">
+   <div class="card">Temperature<div class="value" id="temp">–</div></div>
+   <div class="card">Humidity<div class="value" id="hum">–</div></div>
+   <!-- S13 -->
+   <div class="card">Dew point<div class="value" id="dew">–</div></div>
+   <div class="card">Cabinet status<div class="value"><span id="cabStatus" class="badge s-unknown">–</span></div></div>
+   <div class="card">Dew point trend<div class="value" id="trend">–</div><small id="trendInfo"></small></div>
+ </div>
+
+ <table>
+   <thead><tr>
+     <th>Time</th><th>Device</th><th>Temp (°C)</th><th>Humidity (%)</th>
+     <th>Dew point (°C)</th><th>Status</th>
+   </tr></thead>
+   <tbody id="rows"></tbody>
+ </table>
+
+ <!-- C3: history chart -->
+ <h2>Dew point history</h2>
+ <div class="cards">
+   <label>From <input type="datetime-local" id="fromTime"></label>
+   <label>To <input type="datetime-local" id="toTime"></label>
+   <button id="btnLastHour">Last hour</button>
+   <button id="btnLastDay">Last 24 h</button>
+   <button id="btnLoad">Load chart</button>
+ </div>
+ <p id="historyInfo"></p>
+ <canvas id="historyChart" height="110"></canvas>
+
+ <script>
+   const FUNCTION_APP_URL = "https://girudht22func-gye9ffemcna7ddgq.koreacentral-01.azurewebsites.net";
+   const GETREADINGS_URL = `${FUNCTION_APP_URL}/api/getReadings`;   // anonymous: no key needed
+   const MAX_ROWS = 20;
+
+   // S13: trend arrow settings
+   const TREND_THRESHOLD = 0.4;
+   let prevDewPoint = null;
+
+   // S13: status -> CSS class (colour)
+   function statusClass(s) {
+     if (s === "DRY") return "s-dry";
+     if (s === "NORMAL") return "s-normal";
+     if (s === "CONDENSATION RISK") return "s-risk";
+     return "s-unknown";
+   }
+
+   // S13: ↑ if rose by more than 0.4, ↓ if fell by more than 0.4, → otherwise
+   function trendArrow(current, previous) {
+     if (previous === null || typeof current !== "number") return "→";
+     const diff = Math.round((current - previous) * 100) / 100;  // avoid floating-point errors
+     if (diff > TREND_THRESHOLD) return "↑";
+     if (diff < -TREND_THRESHOLD) return "↓";
+     return "→";
+   }
+
+   function fmtDew(d) {
+     return typeof d === "number" ? d.toFixed(2) : "–";
+   }
+
+   function addRow(r, isNew) {
+     const tr = document.createElement("tr");
+     if (r.highTemp) tr.classList.add("hot");
+     if (isNew) tr.classList.add("new");
+     tr.innerHTML = `<td>${new Date(r.receivedAt).toLocaleTimeString()}</td>
+       <td>${r.deviceId}</td><td>${r.temperature}</td><td>${r.humidity}</td>
+       <td>${fmtDew(r.dewPoint)}</td>
+       <td><span class="badge ${statusClass(r.status)}">${r.status || "–"}</span></td>`;
+     const tbody = document.getElementById("rows");
+     tbody.prepend(tr);
+     while (tbody.rows.length > MAX_ROWS) tbody.deleteRow(-1);
+
+     document.getElementById("temp").textContent = r.temperature + " °C";
+     document.getElementById("hum").textContent = r.humidity + " %";
+
+     // S13: dew point, coloured status and trend arrow
+     document.getElementById("dew").textContent = fmtDew(r.dewPoint) + " °C";
+     const st = document.getElementById("cabStatus");
+     st.textContent = r.status || "–";
+     st.className = "badge " + statusClass(r.status);
+
+     document.getElementById("trend").textContent = trendArrow(r.dewPoint, prevDewPoint);
+     document.getElementById("trendInfo").textContent =
+       prevDewPoint === null ? "" : `previous: ${fmtDew(prevDewPoint)} °C`;
+     prevDewPoint = r.dewPoint;
+   }
+
+   // 1. Load history once (oldest first, so prevDewPoint ends at the newest reading)
+   async function loadHistory() {
+     const res = await fetch(GETREADINGS_URL);
+     const data = await res.json();
+     data.readings.slice().reverse().forEach(r => addRow(r, false));
+   }
+
+   // C3: history API and dewPoint chart
+   const HISTORY_URL = `${FUNCTION_APP_URL}/api/getHistory`;
+   let historyChart = null;
+
+   // Date -> value for <input type="datetime-local"> (local time, e.g. KST)
+   function toInputValue(d) {
+     const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+     return local.toISOString().slice(0, 16);
+   }
+
+   function setRange(hours) {
+     const now = new Date();
+     document.getElementById("toTime").value = toInputValue(now);
+     document.getElementById("fromTime").value = toInputValue(new Date(now - hours * 3600000));
+   }
+
+   async function loadHistoryChart() {
+     const info = document.getElementById("historyInfo");
+     const fromVal = document.getElementById("fromTime").value;
+     const toVal = document.getElementById("toTime").value;
+     if (!fromVal || !toVal) { info.textContent = "Please choose both From and To."; return; }
+
+     const from = new Date(fromVal).toISOString();   // local time -> UTC ISO
+     const to = new Date(toVal).toISOString();
+     if (from >= to) { info.textContent = "From must be before To."; return; }
+
+     info.textContent = "Loading…";
+     try {
+       const res = await fetch(`${HISTORY_URL}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+       if (!res.ok) throw new Error("HTTP " + res.status);
+       const data = await res.json();
+
+       const labels = data.readings.map(r => new Date(r.receivedAt).toLocaleString());
+       const values = data.readings.map(r => r.dewPoint);
+
+       if (historyChart) historyChart.destroy();   // remove the old chart before drawing a new one
+       historyChart = new Chart(document.getElementById("historyChart"), {
+         type: "line",
+         data: { labels, datasets: [{ label: "Dew point (°C)", data: values, tension: 0.2 }] },
+         options: { scales: { y: { title: { display: true, text: "°C" } } } }
+       });
+       info.textContent = `${data.count} readings`;
+     } catch (err) {
+       info.textContent = "Could not load history, see console.";
+       console.error(err);
+     }
+   }
+
+   document.getElementById("btnLastHour").onclick = () => { setRange(1); loadHistoryChart(); };
+   document.getElementById("btnLastDay").onclick = () => { setRange(24); loadHistoryChart(); };
+   document.getElementById("btnLoad").onclick = loadHistoryChart;
+   setRange(24);   // default range when the page opens
+
+   // 2. Subscribe to live readings
+   const connection = new signalR.HubConnectionBuilder()
+     .withUrl(`${FUNCTION_APP_URL}/api`, { withCredentials: false })
+     .withAutomaticReconnect()
+     .configureLogging(signalR.LogLevel.Information)
+     .build();
+
+   connection.on("newReading", r => addRow(r, true));
+   connection.onreconnecting(() => status("reconnecting…"));
+   connection.onreconnected(() => status("live"));
+   connection.onclose(() => status("disconnected"));
+
+   function status(s) { document.getElementById("status").textContent = s; }
+
+   loadHistory()
+     .then(() => connection.start())
+     .then(() => status("live"))
+     .catch(err => { status("error, see console"); console.error(err); });
+ </script>
+</body>
+</html>
