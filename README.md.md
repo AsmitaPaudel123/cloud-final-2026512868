@@ -54,8 +54,8 @@ All resources below have the tags `course = cloud-final` and `scenario = S13`.
 |---|---|---|---|---|
 | asmitaiot | IoT Hub | F1 (Free) | Korea Central | course=cloud-final, scenario=S13 |
 | iothub-events | Event Grid System Topic | System topic | Korea Central | same |
-| asmicloudcomputing07 | Storage account | TODO (Standard) | Korea Central | same |
-| grisha2057 | Azure Cosmos DB account (Core SQL) | TODO (Free tier) | Korea Central | same |
+| asmicloudcomputing07 | Storage account (StorageV2) | Standard, LRS | Korea Central | course=cloud-final, scenario=S13 |
+| grisha2057 | Azure Cosmos DB account (Core SQL) | Serverless (pay per request, no fixed hourly cost, free tier not applied) | Korea Central | course=cloud-final, scenario=S13 |
 | giruDht22Func | Function App (Node.js) | TODO | Korea Central | same |
 | ASP-overbot-ae65 | App Service plan | TODO | Korea Central | same |
 | giruDht22Func | Application Insights | Workspace/standard | Korea Central | same |
@@ -109,11 +109,10 @@ Other scenario items:
 
 1. The user picks From and To in local time (KST). The browser converts them to UTC ISO strings.
 2. The dashboard calls `getHistory?from=<UTC>&to=<UTC>`.
-3. The Function has a Cosmos DB input binding with a parameterised query: `WHERE c.deviceId = 's13-2026512868' AND IS_DEFINED(c.dewPoint) AND c.receivedAt >= {from} AND c.receivedAt <= {to} ORDER BY c.receivedAt ASC`. `{from}` and `{to}` come from the URL as query parameters, so they cannot be used for SQL injection. `TOP 500` protects the free-tier throughput.
+3. The Function has a Cosmos DB input binding with a parameterised query: `WHERE c.deviceId = 's13-2026512868' AND IS_DEFINED(c.dewPoint) AND c.receivedAt >= {from} AND c.receivedAt <= {to} ORDER BY c.receivedAt ASC`. `{from}` and `{to}` come from the URL as query parameters, so they cannot be used for SQL injection. `TOP 500` limits how much one request reads, so a very large range cannot cost many request units.
 4. The response is `{from, to, count, readings:[...]}`. Chart.js draws the line chart, and the old chart is destroyed before a new one is drawn.
 
-**Why I chose it.** It was covered in class, reuses my existing Cosmos DB container and dashboard, and fits the customer: an operator wants to see how the dew point develops over hours, not only the latest value, to judge condensation risk. It also fits within my free Cosmos DB throughput without a new container.
-
+**Why I chose it.** It was covered in class, reuses my existing Cosmos DB container and dashboard, and fits the customer: an operator wants to see how the dew point develops over hours, not only the latest value, to judge condensation risk. It also needs no new container and no extra throughput, because my Cosmos DB account is serverless and the query reads from the existing container.
 ## 5. Problems I met and how I solved them
 
 1. **Device reconnected after the first message.** The serial monitor showed a second `Connecting...` after `msgCount 1`. I checked that `setKeepAlive(60)` and the `millis()` timer were already correct, added a diagnostic line that prints `mqtt.state()` when the connection drops, and found it was a one-time network drop. The sketch reconnects only when `mqtt.connected()` is false.
