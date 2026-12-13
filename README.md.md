@@ -56,10 +56,10 @@ All resources below have the tags `course = cloud-final` and `scenario = S13`.
 | iothub-events | Event Grid System Topic | System topic | Korea Central | same |
 | asmicloudcomputing07 | Storage account (StorageV2) | Standard, LRS | Korea Central | course=cloud-final, scenario=S13 |
 | grisha2057 | Azure Cosmos DB account (Core SQL) | Serverless (pay per request, no fixed hourly cost, free tier not applied) | Korea Central | course=cloud-final, scenario=S13 |
-| giruDht22Func | Function App (Node.js) | TODO | Korea Central | same |
-| ASP-overbot-ae65 | App Service plan | TODO | Korea Central | same |
+| giruDht22Func | Function App (Node.js, Windows) | Consumption (Y1) | Korea Central | course=cloud-final, scenario=S13 |
+| ASP-overbot-ae65 | App Service plan | Y1 (Consumption, pay per execution) | Korea Central | course=cloud-final, scenario=S13 |
 | giruDht22Func | Application Insights | Workspace/standard | Korea Central | same |
-| asmita12345-signalr | Azure SignalR Service | TODO (Free) | Korea Central | same |
+| asmita12345-signalr | Azure SignalR Service | Free (F1), 1 unit | Korea Central | course=cloud-final, scenario=S13 |
 | hot-temp-alertasmita | Logic App | Consumption | Korea Central | same |
 | outlook-2 | API connection (Outlook.com) | n/a | Korea Central | same |
 | S13-Silent-Email | Metric alert rule | n/a | Global | same |
