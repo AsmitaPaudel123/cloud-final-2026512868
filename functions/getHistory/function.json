@@ -1,0 +1,25 @@
+{
+  "bindings": [
+    {
+      "authLevel": "anonymous",
+      "type": "httpTrigger",
+      "direction": "in",
+      "name": "req",
+      "methods": ["get"]
+    },
+    {
+      "type": "cosmosDB",
+      "name": "history",
+      "direction": "in",
+      "databaseName": "iotdb",
+      "containerName": "telemetry",
+      "connection": "CosmosDbConnection",
+      "sqlQuery": "SELECT TOP 500 c.receivedAt, c.temperature, c.humidity, c.dewPoint, c.status FROM c WHERE c.deviceId = 's13-2026512868' AND IS_DEFINED(c.dewPoint) AND c.receivedAt >= {from} AND c.receivedAt <= {to} ORDER BY c.receivedAt ASC"
+    },
+    {
+      "type": "http",
+      "direction": "out",
+      "name": "res"
+    }
+  ]
+}
