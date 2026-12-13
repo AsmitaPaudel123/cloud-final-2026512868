@@ -98,7 +98,7 @@ Other scenario items:
 
 - **Alert rule:** Event Grid filter `NumberGreaterThan data.body.temperature 45` (strictly greater, so 45.0 sends no email).
 - **Email subject:** `[S13] TelecomCab ALERT: <temperature> C, <humidity> %`, for example `[S13] TelecomCab ALERT: 48 C, 55 %`.
-- **Silent-device alert:** Azure Monitor metric alert on *Telemetry messages sent* (Total, less than 1), lookback 5 minutes (TODO: confirm in the rule).
+- **Silent-device alert:** Azure Monitor metric alert `S13-Silent-Email` on *Telemetry messages sent* (Total, less than or equal to 1), lookback (window) 5 minutes, checked every 1 minute. It sends an email through the action group `s13silent`, and it resolves automatically when the device sends again.
 - **Widget:** trend arrow for `dewPoint` compared with the previous reading: ↑ if it rose by more than 0.4, ↓ if it fell by more than 0.4, → otherwise. The difference is rounded to 2 decimals first, because of floating-point errors.
 - **Status colours:** DRY blue, NORMAL green, CONDENSATION RISK red.
 
