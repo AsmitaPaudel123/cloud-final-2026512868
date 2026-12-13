@@ -139,7 +139,7 @@ docs/evidence/ 10 screenshots
 
 | # | File | Shows |
 |---|---|---|
-| 1 | [01-wokwi-serial.png.png](docs/evidence/01-wokwi-serial.png) | Wokwi serial monitor, messages being sent |
+| 1 | [01-wokwi-serial.png.png](docs/evidence/01-wokwi-serial.png.png) | Wokwi serial monitor, messages being sent |
 | 2 | [02-iothub-metrics.png.png](docs/evidence/02-iothub-metrics.png) | IoT Hub metrics, telemetry messages sent |
 | 3 | [03-blob-archive.png.png](docs/evidence/03-blob-archive.png) | Blob container with archived files |
 | 4 | [04-cosmos-document.png.png](docs/evidence/04-cosmos-document.png) | Cosmos DB document with dewPoint and status |
