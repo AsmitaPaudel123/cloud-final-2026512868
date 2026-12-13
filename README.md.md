@@ -139,16 +139,16 @@ docs/evidence/ 10 screenshots
 
 | # | File | Shows |
 |---|---|---|
-| 1 | `docs/evidence/01-wokwi-serial.png` | Wokwi serial monitor, messages being sent |
-| 2 | `docs/evidence/02-iothub-metrics.png` | IoT Hub metrics, telemetry messages sent |
-| 3 | `docs/evidence/03-blob-archive.png` | Blob container with archived files |
-| 4 | `docs/evidence/04-cosmos-document.png` | Cosmos DB document with dewPoint and status |
-| 5 | `docs/evidence/05-function-logstream.png` | Function log, processTelemetry running |
-| 6 | `docs/evidence/06-dashboard.png` | Dashboard with live data, status colour, trend arrow |
-| 7 | `docs/evidence/07-alert-email.png` | Logic App alert email with subject `[S13] TelecomCab ALERT: 48 C, 55 %` |
-| 8 | `docs/evidence/08-silent-alert-email.png` | Azure Monitor silent-device alert email |
-| 9 | `docs/evidence/09-extension.png` | C3 history chart |
-| 10 | `docs/evidence/10-cost-management.png` | Remaining credit |
+| 1 | [01-wokwi-serial.png](docs/evidence/01-wokwi-serial.png) | Wokwi serial monitor, messages being sent |
+| 2 | [02-iothub-metrics.png](docs/evidence/02-iothub-metrics.png) | IoT Hub metrics, telemetry messages sent |
+| 3 | [03-blob-archive.png](docs/evidence/03-blob-archive.png) | Blob container with archived files |
+| 4 | [04-cosmos-document.png](docs/evidence/04-cosmos-document.png) | Cosmos DB document with dewPoint and status |
+| 5 | [05-function-logstream.png](docs/evidence/05-function-logstream.png) | Function log, processTelemetry running |
+| 6 | [06-dashboard.png](docs/evidence/06-dashboard.png) | Dashboard with live data, status colour, trend arrow |
+| 7 | [07-alert-email.png](docs/evidence/07-alert-email.png) | Logic App alert email with subject `[S13] TelecomCab ALERT: 48 C, 55 %` |
+| 8 | [08-silent-alert-email.png](docs/evidence/08-silent-alert-email.png) | Azure Monitor silent-device alert email |
+| 9 | [09-extension.png](docs/evidence/09-extension.png) | C3 history chart |
+| 10 | [10-cost-management.png](docs/evidence/10-cost-management.png) | Remaining credit |
 
 ## 8. Security notes
 
