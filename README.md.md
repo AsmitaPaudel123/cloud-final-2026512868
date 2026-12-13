@@ -10,7 +10,7 @@
 | **Sending interval** | 20 seconds |
 | **Derived metric** | Dew point (`dewPoint`, °C) |
 
-**Demo video (max 5 min):** (https://drive.google.com/file/d/183LsxhGxhATuCEg6RIPIAEBT-vXX9mqu/view?usp=drive_link)
+**Demo video (max 5 min):** [Watch on Google Drive](https://drive.google.com/file/d/183LsxhGxhATuCEg6RIPIAEBT-vXX9mqu/view?usp=drive_link)
 **Wokwi project:** the sketch and circuit are in `firmware/sketch.ino` and `firmware/diagram.json`
 
 ---
@@ -52,7 +52,7 @@ All resources below have the tags `course = cloud-final` and `scenario = S13`.
 
 | Resource name | Type | Tier / plan | Region | Tags |
 |---|---|---|---|---|
-| asmitaiot | IoT Hub | TODO (F1 free) | Korea Central | course=cloud-final, scenario=S13 |
+| asmitaiot | IoT Hub | F1 (Free) | Korea Central | course=cloud-final, scenario=S13 |
 | iothub-events | Event Grid System Topic | System topic | Korea Central | same |
 | asmicloudcomputing07 | Storage account | TODO (Standard) | Korea Central | same |
 | grisha2057 | Azure Cosmos DB account (Core SQL) | TODO (Free tier) | Korea Central | same |
@@ -128,7 +128,7 @@ Other scenario items:
 ## 6. Repository structure
 
 ```
-firmware/     Wokwi sketch (secret replaced by a placeholder), diagram.json, Wokwi link
+firmware/     Wokwi sketch (secret replaced by a placeholder), diagram.json
 functions/    processTelemetry, getReadings, negotiate, getHistory (index.js + function.json)
 dashboard/    index.html (live dashboard, status colours, trend arrow, history chart)
 logicapp/     workflow.json (from the Logic App code view)
